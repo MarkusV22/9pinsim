@@ -589,6 +589,7 @@ h2{font-family:"Barlow Condensed";font-weight:800;font-size:30px;letter-spacing:
 
 <div id="pause" class="overlay glass hidden">
   <h2>Pause</h2>
+  <p id="pauseInfo" style="margin:4px 0 0;opacity:.75;font-size:14px"></p>
   <div class="btns" style="margin-top:14px">
     <button class="btn pri" id="resume">Weiter <small></small></button>
     <button class="btn" id="aimToggle">Ziellinie <small id="aimState">an</small></button>
@@ -2271,7 +2272,7 @@ function laneChange() {
   if (mode.team) { const [ta, tb] = teamTotals(); setHint(`<b>Bahnwechsel</b> – Teams ${ta} : ${tb} · weiter auf Bahn ${nl + 1} (Gegner Bahn ${(nl ^ 1) + 1})`); }
   else setHint(`<b>Bahnwechsel</b> – Satzpunkte ${spTxt(sa)} : ${spTxt(sb)} · weiter auf Bahn ${nl + 1} (Gegner Bahn ${(nl ^ 1) + 1})`);
   hud(...lastHud);
-  setTimeout(() => {
+  later(() => {
     if (state !== 'change') return;
     setNo++;
     players.forEach(p => Object.assign(p, { score: 0, throws: 0, volle: 0, abr: 0, fehl: 0, mask: FULL, timeLeft: DUEL_TIME, done: !!p.forfeit, timeout: false, last: '' }));
@@ -2298,6 +2299,7 @@ function startGame(key, pair) {
   turn = 0;
   ['menu', 'onHub', 'profile', 'train', 'liga', 'end', 'pause', 'online', 'duelSetup', 'onFmt', 'lobbies', 'lobby', 'coop', 'friends', 'event'].forEach(id => $(id).classList.add('hidden'));
   ['score', 'pipframe', 'hint', 'menuBtn'].forEach(id => $(id).classList.remove('hidden'));
+  $('menuBtn').textContent = mode.net ? '☰' : '⏸'; $('menuBtn').setAttribute('aria-label', mode.net ? 'Menü' : 'Pause');
   if (pair != null) store.set('pair', pair);
   setNo = 0; laneSeq = (mode.net && !net.home) || (mode.coop && COOPG && !COOPG.home) ? AWAY_SEQ : HOME_SEQ;   // online: wer zuerst in der Lobby sortiert, ist Heimspieler
   if (mode.lobby) { lobbyPlayers(); laneSeq = players[0].seq; setLayout(players[0].lane, true); netGameStart(); }   // Bahnen aus der Lobby
@@ -2384,7 +2386,8 @@ function evaluate() {
   if (ballIn) spawnReturnBall();   // Kugelheber hebt die Kugel auf den Rücklauf
   const pl = cur;
   const type0 = curType;
-  let { n, title, sub, shown, fallen } = scoreThrow(pl, curType, fallenEver, foul);
+  let { n, title, sub, shown, fallen, foul: fw } = scoreThrow(pl, curType, fallenEver, foul);
+  foul = fw;
   if (mode.net) netSendThrow(pl, type0, fallen, foul);
   lastCount = foul ? 'F' : n; setterArmed = true;
   if (players.length > 1) sub = pl.name + ' · ' + sub;
@@ -2400,18 +2403,19 @@ function evaluate() {
     if (type0 === 'volle' && n >= 7) progEvent('holz7'); if (/Abgeräumt/.test(title)) progEvent('abr'); }
   else if (!pl.cpu) progEvent('throw');
   if (lvl >= 2 && !pl.cpu) keepBest(lvl === 3 ? 'NEUNER' : /Kranz/.test(title) ? 'KRANZ' : 'ABGERÄUMT', lvl * 10 + n);
-  if (lvl >= 2 && replayOK()) setTimeout(() => startReplay(next), 1300);
-  else setTimeout(next, cur.cpu ? 1300 : lvl >= 2 ? 2000 : 1600);
+  if (lvl >= 2 && replayOK()) later(() => startReplay(next), 1300);
+  else later(next, cur.cpu ? 1300 : lvl >= 2 ? 2000 : 1600);
 }
 
 // Wertung eines Wurfs (für meine Bahn und die Gegnerbahn)
 function scoreThrow(pl, type, fallen, foul) {
   if (foul) fallen = 0;
+  const pudel = !foul && !bits(fallen); if (pudel) foul = true;   // Pudel (kein Kegel getroffen) zählt als Fehlwurf
   const n = bits(fallen);
   pl.score += n; pl.throws++;
   if (type === 'volle') pl.volle += n; else pl.abr += n;
   let title = String(n), sub = 'Kegel';
-  if (foul) { title = 'Fehlwurf'; sub = 'Kugel in der Rinne'; pl.fehl++; }
+  if (foul) { title = 'Fehlwurf'; sub = pudel ? 'Pudel – kein Kegel getroffen' : 'Kugel in der Rinne'; pl.fehl++; }
   else if (type === 'volle' && n === 9) { title = 'Neun!'; sub = 'alle 9 in die Vollen'; pl.neun++; }
   else if (type === 'volle' && n === 8 && !(fallen & (1 << KING))) { title = 'Kranz!'; sub = '8 Kegel, der König steht'; }
   else if (n === 0) { title = 'Pudel'; sub = 'nichts getroffen'; }
@@ -2693,7 +2697,7 @@ const TUT = [
   ['Wischen = Werfen', 'Lege den Finger unten dort auf, wo du ansetzen willst, und wische nach oben. Je schneller du wischst, desto schneller rollt die Kugel – bis 46 km/h.'],
   ['Effet', 'Wischst du im Bogen, bekommt die Kugel Effet und läuft gegen Ende in diese Richtung ab. Gerade gewischt = gerader Lauf.'],
   ['Volle und Abräumen', '15 Würfe in die Vollen: nach jedem Wurf stehen wieder alle 9 Kegel. Dann 15 Würfe Abräumen: gefallene Kegel bleiben weg, bis das Bild abgeräumt ist.'],
-  ['Wertung', 'Ein Kegel zählt, wenn er innerhalb von 4 Sekunden nach dem Einschlag fällt. Alle 9 = Neuner, 8 ohne König = Kranz. Kugel in der Rinne = Fehlwurf (0).']
+  ['Wertung', 'Ein Kegel zählt, wenn er innerhalb von 4 Sekunden nach dem Einschlag fällt. Alle 9 = Neuner, 8 ohne König = Kranz. Kugel in der Rinne oder kein Kegel getroffen (Pudel) = Fehlwurf (0).']
 ];
 let tutStep = -1, tutForce = false, tutPaused = false;
 function tutShow(i) {
@@ -2916,6 +2920,8 @@ function checkRoll() {
   if ((reached && t - (tReach - tStart) > 1.1 && pinsQuiet()) || (reached && simTime - tReach > 4) ||
     (!reached && bv < .05 && t > 1) || t > 14) evaluate();
 }
+// Zeitverzögerung, die während der Pause wartet (Bahnwechsel, nächster Wurf, Wiederholung)
+function later(fn, ms) { const go = () => { if (paused) setTimeout(go, 200); else fn(); }; setTimeout(go, ms); }
 function frame(now) {
   requestAnimationFrame(frame);
   watchFrameTime(now - last);
@@ -2937,10 +2943,11 @@ function frame(now) {
     }
     if (mode?.duo && state !== 'end' && state !== 'change') tickDuo(dt);
   }
-  if (state === 'replay' && replay) { replayFrame(dt); if (mode?.net && !paused) { oppUpdate(dt); netTick(); updateClock(); } }
+  if (state === 'replay' && replay) { if (!paused) replayFrame(dt); if (mode?.net && !paused) { oppUpdate(dt); netTick(); updateClock(); } }
   else {
     if (ballIn) { ballMesh.quaternion.copy(ball.quaternion); if (contactShow) { ballMesh.position.set(contactShow.x, contactShow.y, contactShow.z); contactShow = null; } else ballMesh.position.copy(ball.position); }
-    if (state === 'reset' && setter) {
+    if (state === 'reset' && setter && paused) { }
+    else if (state === 'reset' && setter) {
       const done = setterStep(setter, dt);
       pins.forEach((p, k) => { const pos = p.rope.geometry.attributes.position; ropeLine(pos, SPOTS[k].x, SPOTS[k].z, p.mesh); });
       if (done) { setter = null; state = 'result'; pins.forEach(p => { if (p.inPlay) world.addBody(p.body); }); startTurn(); }
@@ -4858,8 +4865,12 @@ $('edDel').onclick = () => {
 };
 refreshMenu();
 
-$('menuBtn').onclick = () => { paused = !mode?.net; $('aimState').textContent = showAim ? 'an' : 'aus'; $('pause').classList.remove('hidden'); };   // online läuft die Uhr weiter
+$('menuBtn').onclick = () => { paused = !mode?.net; $('pauseInfo').textContent = mode?.net ? 'Online läuft die Uhr weiter' : mode?.duo ? 'Uhr und Gegner sind angehalten' : ''; $('aimState').textContent = showAim ? 'an' : 'aus'; $('pause').classList.remove('hidden'); };   // online läuft die Uhr weiter
 $('resume').onclick = () => { paused = false; last = performance.now(); $('pause').classList.add('hidden'); };
+// App im Hintergrund (Anruf, Home-Taste): Spiel gegen die CPU automatisch pausieren
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode && !mode.net && !paused && !$('menuBtn').classList.contains('hidden') && ['aim', 'roll', 'result', 'reset', 'replay', 'change', 'wait'].includes(state)) $('menuBtn').onclick();
+});
 const slipLabel = v => v < .25 ? 'griffig' : v < .5 ? 'normal' : v < .8 ? 'rutschig' : 'sehr rutschig';
 $('slip').value = slip; $('slipVal').textContent = slipLabel(slip);
 $('slip').oninput = e => { if (NC.applied) return; slip = +e.target.value; setSlip(slip); store.set('slip2', slip); $('slipVal').textContent = slipLabel(slip); };
