@@ -4011,9 +4011,14 @@ function coopDraw() {
   }
   h += `<div class="tag" style="margin:6px 0 0;font-size:13px">Gegnerstärke: <b>${COOP_LVLS[S.lvl][1]}</b>${S.lvl ? ' (Schnitte der Gegner × ' + lvlF(S.lvl) + ')' : ' (echte Schnitte)'}${cap ? ' – als Kapitän hier einstellbar' : ''}</div>`;
   if (cap) h += `<div class="cpLv">${COOP_LVLS.map(([, n], i) => `<button class="${i === S.lvl ? 'on' : ''}" data-lv="${i}">${n}</button>`).join('')}</div>`;
-  const pst = window.__push?.state?.();
-  if (pst === 'default') h += `<button class="btn" id="cpPush">🔔 Mitteilungen einschalten <small>Push, wenn dein Duell wartet oder der Spieltag ausgewertet ist</small></button>`;
-  else if (pst === 'denied') h += `<div class="tag" style="font-size:13px">🔕 Mitteilungen sind für 9PinSim blockiert – in den Handy-Einstellungen erlauben, um Erinnerungen zu bekommen.</div>`;
+  // Mitteilungen (Push) – immer sichtbar mit Zustand dieses Geräts
+  { const pst = window.__push?.state?.(), ios = /iphone|ipad|ipod/i.test(navigator.userAgent),
+      inst = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (pst === 'default') h += `<button class="btn pri" id="cpPush">🔔 Mitteilungen einschalten <small>Push, wenn dein Duell wartet, jemand erinnert oder der Spieltag ausgewertet ist</small></button>`;
+    else if (pst === 'granted') h += `<button class="btn" id="cpPushT">🔔 Mitteilungen sind an <small>Antippen = Test-Mitteilung an dieses Handy</small></button>`;
+    else if (pst === 'denied') h += `<div class="tag" style="font-size:13px">🔕 Mitteilungen sind für 9PinSim blockiert – in den Handy-Einstellungen (Mitteilungen / Website-Einstellungen) erlauben.</div>`;
+    else if (pst === 'none') h += `<div class="tag" style="font-size:13px">🔔 Mitteilungen: ${ios && !inst ? 'am iPhone erst in der installierten App – in Safari Teilen → „Zum Home-Bildschirm“, dann die App vom Home-Bildschirm öffnen' : 'auf diesem Gerät/Browser nicht möglich (Chrome oder installierte App verwenden)'}</div>`;
+    else h += `<div class="tag" style="font-size:13px">🔔 Push-Mitteilungen gibt es nur in der App: 9pinsim.kegeln.workers.dev</div>`; }
   // Erinnerung: immer sichtbar, sobald das Team Mitspieler hat (jedes Mitglied darf erinnern)
   if (COOP.mem.length > 1) h += wait.length
     ? `<button class="btn" id="cpRemind">🔔 Erinnerung schicken <small>an ${wait.length === 1 ? esc(wait[0]) : wait.length + ' Spieler'}${window.__push ? ' · Push + Team-Chat' : ' · nur Team-Chat (Push gibt es in der App)'}</small></button>`
@@ -4129,6 +4134,7 @@ function coopBind() {
     else if (!j) toast('Erinnerung', 'Mitteilung nicht gesendet – steht im Team-Chat', 'var(--red)');
     else toast('Erinnerung', (j.sent ? `Push an ${j.sent} Gerät${j.sent > 1 ? 'e' : ''} geschickt` : 'kein Push möglich') + (no.length ? ` · ohne Mitteilungen: ${no.join(', ')} (steht im Team-Chat)` : ''), j.sent ? '#5fd38a' : '#a7b3c2');
     coopDraw(); });
+  on('cpPushT', async () => { try { const j = await window.__push.test(); toast('Mitteilungen', j?.sent ? 'Test gesendet ✓' : 'kein Gerät angemeldet – im Konto aus- und wieder einschalten', j?.sent ? '#5fd38a' : 'var(--red)'); } catch (e) { toast('Mitteilungen', e.message || 'hat nicht geklappt', 'var(--red)'); } });
   on('cpPush', async () => { try { await window.__push.enable(); toast('Mitteilungen', 'eingeschaltet – du bekommst Erinnerungen und Ergebnisse', '#5fd38a'); } catch (e) { toast('Mitteilungen', e.message || 'hat nicht geklappt', 'var(--red)'); } coopDraw(); });
   on('cpAdmin', showLaneAdmin);
   const send = async () => { const x = ($('cpMsg').value || '').trim().slice(0, 200); if (!x || !COOP.tid) return; $('cpMsg').value = '';
