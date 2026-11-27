@@ -4144,7 +4144,10 @@ function coopDraw() {
   const pst = window.__push?.state?.();
   if (pst === 'default') h += `<button class="btn" id="cpPush">🔔 Mitteilungen einschalten <small>Push, wenn dein Duell wartet oder der Spieltag ausgewertet ist</small></button>`;
   else if (pst === 'denied') h += `<div class="tag" style="font-size:13px">🔕 Mitteilungen sind für 9PinSim blockiert – in den Handy-Einstellungen erlauben, um Erinnerungen zu bekommen.</div>`;
-  if (cap && wait.length && window.__push) h += `<button class="btn" id="cpRemind">Erinnerung schicken <small>an ${wait.length === 1 ? esc(wait[0]) : wait.length + ' Spieler'}</small></button>`;
+  // Erinnerung: immer sichtbar, sobald das Team Mitspieler hat (jedes Mitglied darf erinnern)
+  if (COOP.mem.length > 1) h += wait.length
+    ? `<button class="btn" id="cpRemind">🔔 Erinnerung schicken <small>an ${wait.length === 1 ? esc(wait[0]) : wait.length + ' Spieler'}${window.__push ? ' · Push + Team-Chat' : ' · nur Team-Chat (Push gibt es in der App)'}</small></button>`
+    : `<button class="btn" disabled style="opacity:.5">🔔 Erinnerung schicken <small>${S.club && !COOP.lu ? 'erst nach der Aufstellung' : 'alle haben schon gespielt'}</small></button>`;
   if (cap) h += `<button class="btn" id="cpClose">Spieltag abschließen <small>${S.club && !COOP.lu ? 'ohne Aufstellung: Vorschlag wird genommen, ' : ''}${wait.length || (S.club && !COOP.lu) ? 'fehlende Duelle werden simuliert' : ''}</small></button>`;
   h += '</div>';
   // Tabelle
@@ -4246,13 +4249,14 @@ function coopBind() {
     const S = COOP.S, d = COOP.day, line = S.club ? coopHumans(coopLU()) : coopLine(), only = line.filter(u => !COOP.res.some(x => x.uid === u));
     const [a, b] = S.days[d].find(([x, y]) => x === 0 || y === 0), opp = S.teams[a === 0 ? b : a].name;
     const btn = $('cpRemind'); if (btn) btn.disabled = true;
-    const j = await window.__push.team(COOP.tid, { kind: 'remind', only, title: `${COOP.team?.name || 'Coop-Liga'}: dein Duell wartet`, body: `Spieltag ${d + 1} gegen ${opp} – ${line.length - only.length} von ${line.length} haben schon gespielt. Tippen zum Spielen.` });
+    const j = window.__push && await window.__push.team(COOP.tid, { kind: 'remind', only, title: `${COOP.team?.name || 'Coop-Liga'}: dein Duell wartet`, body: `Spieltag ${d + 1} gegen ${opp} – ${line.length - only.length} von ${line.length} haben schon gespielt. Tippen zum Spielen.` });
     // zusätzlich in den Team-Chat, damit es auch sieht, wer keine Mitteilungen eingeschaltet hat
     const names = only.map(u => coopName(u)), m = { u: net.uid, nm: await getMyName(), x: `🔔 Erinnerung: Spieltag ${d + 1} gegen ${opp} – bitte spielen: ${names.join(', ')}`, t: Date.now() };
     (COOP.chat = COOP.chat || []).push(m);
     withTimeout(cdoc('c/' + Date.now().toString(36) + '-' + String(net.uid).slice(-4)).set(m), 10000).catch(() => { });
     const no = (j?.nopush || []).map(u => coopName(u));
-    if (!j) toast('Erinnerung', 'Mitteilung nicht gesendet – steht im Team-Chat', 'var(--red)');
+    if (!window.__push) toast('Erinnerung', 'steht im Team-Chat', '#5fd38a');
+    else if (!j) toast('Erinnerung', 'Mitteilung nicht gesendet – steht im Team-Chat', 'var(--red)');
     else toast('Erinnerung', (j.sent ? `Push an ${j.sent} Gerät${j.sent > 1 ? 'e' : ''} geschickt` : 'kein Push möglich') + (no.length ? ` · ohne Mitteilungen: ${no.join(', ')} (steht im Team-Chat)` : ''), j.sent ? '#5fd38a' : '#a7b3c2');
     coopDraw(); });
   on('cpPush', async () => { try { await window.__push.enable(); toast('Mitteilungen', 'eingeschaltet – du bekommst Erinnerungen und Ergebnisse', '#5fd38a'); } catch (e) { toast('Mitteilungen', e.message || 'hat nicht geklappt', 'var(--red)'); } coopDraw(); });
