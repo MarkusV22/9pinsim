@@ -49,7 +49,7 @@ export async function pushTo(env, userIds, msg) {
   await Promise.all(subs.map(async s => {
     try {
       const body = await encryptPayload(s.p256dh, s.auth, payload);
-      const r = await fetch(s.endpoint, { method: 'POST', body, headers: { authorization: await vapidAuth(keys, s.endpoint, 'mailto:' + (env.PUSH_CONTACT || 'admin@9pinsim')),
+      const r = await fetch(s.endpoint, { method: 'POST', body, headers: { authorization: await vapidAuth(keys, s.endpoint, 'mailto:' + (env.PUSH_CONTACT || String(env.ADMIN_EMAILS || '').split(',')[0].trim() || 'vsetecka.markus@gmail.com')),
         'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '86400', urgency: 'normal', ...(msg.tag ? { topic: String(msg.tag).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) } : {}) } });
       if (r.status === 404 || r.status === 410) await env.DB.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(s.endpoint).run();
       else if (r.ok) sent++;

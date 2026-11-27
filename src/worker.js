@@ -100,7 +100,9 @@ async function api(req, env, url) {
     let to = mem.filter(x => x !== u.id);
     if (Array.isArray(body.only)) to = to.filter(x => body.only.includes(x));
     const msg = { title: clean(body.title, 60) || '9PinSim', body: clean(body.body, 180), tag: 'coop-' + tid + (body.kind ? '-' + clean(body.kind, 12) : ''), url: '/#coop' };
-    return J({ sent: await pushTo(env, to, msg) });
+    const sent = await pushTo(env, to, msg);
+    const has = to.length ? new Set((await env.DB.prepare(`SELECT DISTINCT user_id FROM push_subs WHERE user_id IN (${to.map(() => '?').join(',')})`).bind(...to).all()).results.map(x => x.user_id)) : new Set();
+    return J({ sent, to: to.length, nopush: to.filter(x => !has.has(x)) });
   }
   // --- Dokumente ---
   if (p === 'db/get') {
