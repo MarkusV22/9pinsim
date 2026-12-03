@@ -377,6 +377,45 @@ h2{font-family:"Barlow Condensed";font-weight:800;font-size:30px;letter-spacing:
 #tutSkip{background:none;border:0;color:var(--mut)}#tutNext{background:var(--acc);color:#1a1205;border:0}
 #tutFinger{position:fixed;left:50%;bottom:calc(60px + env(safe-area-inset-bottom));width:26px;height:26px;margin-left:-13px;border-radius:50%;background:rgba(232,179,74,.9);box-shadow:0 0 0 10px rgba(232,179,74,.22);z-index:6;pointer-events:none;animation:swipe 1.8s cubic-bezier(.3,.1,.3,1) infinite}
 @keyframes swipe{0%{transform:translate(0,0);opacity:0}12%{opacity:1}70%{transform:translate(8px,-34vh);opacity:1}100%{transform:translate(8px,-38vh);opacity:0}}
+
+/* Charakter + Duell-Vorschau */
+.av svg{width:100%;height:100%;display:block}
+.pfHead .av.chAv{background:radial-gradient(circle at 50% 35%,#2a3a55,#121a26);overflow:hidden;cursor:pointer;padding:0}
+#charEd{justify-content:flex-start;overflow-y:auto}
+#chRows{width:min(400px,100%)}
+#charEd .chPrev{position:sticky;top:0;z-index:2;flex:none;width:130px;height:165px;margin:4px auto 6px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--line)}
+#charEd .chRow{margin:9px 0 0}
+#charEd .chRow > span{display:block;font-size:12px;letter-spacing:.06em;color:#a7b3c2;text-transform:uppercase;margin-bottom:5px}
+#charEd .chOpts{display:flex;flex-wrap:wrap;gap:6px}
+#charEd .chOpts button{min-width:38px;height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:600 13px Barlow,sans-serif}
+#charEd .chOpts button.sw{width:34px;min-width:34px;padding:0;border-radius:50%}
+#charEd .chOpts button.on{box-shadow:0 0 0 2px var(--acc);border-color:var(--acc)}
+#charEd input{width:70px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:700 16px Barlow,sans-serif;text-align:center}
+#vsIntro{position:fixed;inset:0;z-index:80;background:#0b0f14;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-family:"Barlow Condensed",Barlow,sans-serif;animation:vsIn .25s ease-out}
+#vsIntro.out{animation:vsOut .35s ease-in forwards}
+#vsIntro .vsBg{position:absolute;inset:0}
+#vsIntro .vsBg i{position:absolute;top:-10%;bottom:-10%;width:66%}
+#vsIntro .vsBg i.L{left:-14%;transform:skewX(-8deg);animation:vsSlL .45s cubic-bezier(.2,.9,.3,1.2) both}
+#vsIntro .vsBg i.R{right:-14%;transform:skewX(-8deg);animation:vsSlR .45s cubic-bezier(.2,.9,.3,1.2) both}
+#vsIntro .vsSide{position:relative;width:46%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+#vsIntro .vsSide.L{animation:vsSlL .55s .1s cubic-bezier(.2,.9,.3,1.15) both}
+#vsIntro .vsSide.R{animation:vsSlR .55s .1s cubic-bezier(.2,.9,.3,1.15) both}
+#vsIntro .vsAv{width:min(40vw,190px);aspect-ratio:3/4;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#vsIntro .vsAv svg{width:100%;height:100%}
+#vsIntro .vsSide b{font-size:clamp(20px,6vw,30px);font-weight:800;letter-spacing:.02em;line-height:1.05;text-shadow:0 2px 8px rgba(0,0,0,.6);max-width:100%;overflow-wrap:anywhere}
+#vsIntro .vsSide small{font:600 14px Barlow,sans-serif;opacity:.85}
+#vsIntro .vsMid{position:relative;width:8%;display:flex;justify-content:center}
+#vsIntro .vsMid b{font-size:clamp(46px,15vw,84px);font-weight:900;font-style:italic;color:#ffd56a;text-shadow:0 0 22px rgba(255,180,40,.8),0 4px 0 #8a5a00;animation:vsPop .5s .45s cubic-bezier(.3,1.6,.5,1) both}
+#vsIntro .vsTop{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;font:700 15px Barlow,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+#vsIntro .vsBot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 22px);left:0;right:0;text-align:center;font:600 13px Barlow,sans-serif;opacity:.65}
+#vsIntro .vsGo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,20vw,110px);font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 30px rgba(79,179,255,.9);opacity:0;pointer-events:none}
+#vsIntro.go .vsGo{animation:vsPop .45s cubic-bezier(.3,1.6,.5,1) forwards}
+#vsIntro.go .vsSide,#vsIntro.go .vsMid{opacity:.25;transition:opacity .2s}
+@keyframes vsIn{from{opacity:0}to{opacity:1}}
+@keyframes vsOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes vsSlL{from{transform:translateX(-110%) skewX(-8deg)}}
+@keyframes vsSlR{from{transform:translateX(110%) skewX(-8deg)}}
+@keyframes vsPop{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","cannon-es":"./vendor/cannon-es.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -501,7 +540,7 @@ h2{font-family:"Barlow Condensed";font-weight:800;font-size:30px;letter-spacing:
 
 <div id="profile" class="overlay hidden">
   <h2>Profil</h2>
-  <div class="pfHead"><span class="av" id="pfAv">?</span><div><b id="pfName">Gast</b><span class="badge" id="pfDiv">EINSTEIGERLIGA</span></div></div>
+  <div class="pfHead"><span class="av chAv" id="pfAv" title="Charakter bearbeiten">?</span><div><b id="pfName">Gast</b><span class="badge" id="pfDiv">EINSTEIGERLIGA</span></div></div>
   <div class="pfGrid" id="pfGrid"></div>
   <div class="lvl"><b id="pfLvl">Level 1</b><span class="pbar"><i id="pfXp" style="width:0"></i></span><span id="pfXpT">0/200</span></div>
   <div class="secT" style="margin-top:12px"><span>Tagesaufgaben</span><small id="pfDayT">neue Aufgaben um Mitternacht</small></div>
@@ -509,6 +548,7 @@ h2{font-family:"Barlow Condensed";font-weight:800;font-size:30px;letter-spacing:
   <div class="pfChart"><div class="hd"><span>Letzte 10 Spiele</span><small>Holz pro Wurf</small></div><div class="pfBars" id="pfBars"></div></div>
   <div class="secT"><span>Abzeichen</span><small id="pfBdgN"></small></div>
   <div class="badges" id="pfBadges"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" id="pfChar">Mein Charakter <small>Aussehen und Trikot für die Duell-Vorschau</small></button></div>
   <div class="secT"><span>Meine Kugel</span><small id="pfSkinT"></small></div>
   <div class="skins" id="pfSkins"></div>
   <div style="height:16px"></div>
@@ -517,6 +557,25 @@ h2{font-family:"Barlow Condensed";font-weight:800;font-size:30px;letter-spacing:
     <button class="btn" id="pfTut">Tutorial ansehen <small>4 kurze Schritte</small></button>
     <button class="btn" data-back>Zurück <small></small></button>
   </div>
+</div>
+
+<div id="charEd" class="overlay glass hidden">
+  <h2>Mein Charakter</h2>
+  <div class="chPrev" id="chPrev"></div>
+  <div id="chRows"></div>
+  <div class="btns" style="margin-top:14px">
+    <button class="btn" id="chRnd">Zufällig 🎲 <small></small></button>
+    <button class="btn pri" id="chSave">Speichern <small></small></button>
+    <button class="btn" id="chCancel">Abbrechen <small></small></button>
+  </div>
+</div>
+<div id="vsIntro" class="hidden"><div class="vsBg"><i class="L" id="vsBgL"></i><i class="R" id="vsBgR"></i></div>
+  <div class="vsTop" id="vsTop"></div>
+  <div class="vsSide L"><div class="vsAv" id="vsAvL"></div><b id="vsNmL"></b><small id="vsInL"></small></div>
+  <div class="vsMid"><b>VS</b></div>
+  <div class="vsSide R"><div class="vsAv" id="vsAvR"></div><b id="vsNmR"></b><small id="vsInR"></small></div>
+  <div class="vsGo">LOS!</div>
+  <div class="vsBot">Tippen zum Überspringen</div>
 </div>
 
 <div id="train" class="overlay hidden">
@@ -2308,6 +2367,7 @@ function startGame(key, pair) {
   if (mode.duo) oppReset(); else repsOff();
   startTurn();
   tutStart();
+  duelIntro();
 }
 
 function startTurn() {
@@ -2675,7 +2735,7 @@ async function showRank() {
 function showProfile() {
   ['menu', 'onHub'].forEach(id => $(id).classList.add('hidden'));
   const nm = playerName(), s = loadSeason('liga'), g = store.get('stats', { g: [] }).g;
-  $('pfName').textContent = nm; $('pfAv').textContent = (nm[0] || '?').toUpperCase(); $('pfDiv').textContent = `${DIVS[s.div].toUpperCase()} · DIV ${s.div}`;
+  $('pfName').textContent = nm; $('pfAv').innerHTML = charSVG(chGet(), { face: true }); $('pfDiv').textContent = `${DIVS[s.div].toUpperCase()} · DIV ${s.div}`;
   const duels = g.filter(x => x.r), wins = duels.filter(x => x.r === 'S').length;
   const full = (l, min) => g.filter(x => x.l === l && x.th >= min);
   const g120 = full(4, 100), g30 = full(1, 25), use = g120.length ? g120 : g30, fmt = g120.length ? '120' : '30';
@@ -2690,6 +2750,118 @@ function showProfile() {
     : '<span style="grid-column:1/-1;align-self:center;text-align:center;font-size:12px;color:#a7b3c2">Noch keine Spiele – spiel eine Bahn oder ein Duell.</span>';
   renderProgress();
   $('profile').classList.remove('hidden'); accRender();
+}
+
+
+// ====================== Charakter + Duell-Vorschau (Markus, 3.12.) ======================
+const CH_SKIN = ['#f6d2b6', '#eebc96', '#d79b6e', '#b57a4e', '#8a5634', '#5e3a22'];
+const CH_HAIRC = ['#1d1714', '#4a2f1f', '#7b4a2a', '#c58b45', '#e2c27a', '#a8a8a8', '#b8432f'];
+const CH_SHIRT = ['#1d4fd8', '#d62f2f', '#16884a', '#f0b429', '#7c3aed', '#0f172a', '#f97316', '#0ea5e9', '#e11d74', '#e8e8ea'];
+const CH_BALL = ['#6b3a1f', '#1f4fa8', '#a01e2a', '#1c1c1c', '#2f7d3a', '#d9a21b'];
+const CH_OPT = [
+  ['sk', 'Hautton', CH_SKIN], ['hr', 'Frisur', ['Kurz', 'Scheitel', 'Glatze', 'Locken', 'Lang', 'Irokese', 'Kappe']], ['hc', 'Haarfarbe', CH_HAIRC],
+  ['bd', 'Bart', ['Kein', 'Vollbart', 'Schnauzer', 'Stoppeln']], ['gl', 'Brille', ['Keine', 'Brille', 'Sonnenbrille']],
+  ['sh', 'Trikot', CH_SHIRT], ['pa', 'Muster', ['Uni', 'Streifen', 'Schärpe', 'Schultern']], ['bc', 'Kugel', CH_BALL]];
+const chFix = c => { const o = {}; if (!c || typeof c !== 'object') return null;
+  for (const [k, , l] of CH_OPT) o[k] = Math.max(0, Math.min(l.length - 1, c[k] | 0));
+  o.nr = Math.max(0, Math.min(99, c.nr | 0)); return o; };
+function chFromSeed(seed) {   // CPU/Gegner ohne eigenen Charakter: aus dem Namen, immer gleich
+  const r = mkRng(hashStr('ch:' + seed)), o = {};
+  for (const [k, , l] of CH_OPT) o[k] = Math.floor(r() * l.length);
+  if (r() < .55) o.bd = 0; if (r() < .7) o.gl = 0; o.nr = 1 + Math.floor(r() * 30); return o;
+}
+const chGet = () => chFix(store.get('char', null)) || chFromSeed(playerName());
+const chShade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = v => Math.max(0, Math.min(255, Math.round(v * f))); return `rgb(${c(n >> 16)},${c(n >> 8 & 255)},${c(n & 255)})`; };
+const chLight = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) > 170; };
+let chUid = 0;
+function charSVG(c, opt = {}) {
+  c = chFix(c) || chFromSeed('x'); const id = 'ch' + (++chUid);
+  const sk = CH_SKIN[c.sk], skD = chShade(sk, .82), hc = CH_HAIRC[c.hc], sh = CH_SHIRT[c.sh], shD = chShade(sh, .72), ac = chLight(sh) ? '#1b2433' : '#ffffff', bc = CH_BALL[c.bc];
+  const body = 'M10 160 C12 128 28 113 48 109 L72 109 C92 113 108 128 110 160 Z';
+  let pat = '';
+  if (c.pa === 1) pat = [24, 40, 56, 72, 88].map(x => `<rect x="${x}" y="100" width="7" height="70" fill="${shD}"/>`).join('');
+  else if (c.pa === 2) pat = `<polygon points="30,112 44,108 96,160 78,160" fill="${ac}" opacity=".9"/>`;
+  else if (c.pa === 3) pat = `<path d="M10 160 C12 128 28 113 48 109 L48 124 C34 128 24 140 22 160 Z M110 160 C108 128 92 113 72 109 L72 124 C86 128 96 140 98 160 Z" fill="${ac}" opacity=".85"/>`;
+  const hairBack = c.hr === 4 ? `<path d="M33 66 C30 96 36 112 46 116 L74 116 C84 112 90 96 87 66 Z" fill="${hc}"/>` : '';
+  const hair = [
+    `<path d="M35 68 C33 40 87 40 85 68 C82 56 74 50 60 50 C46 50 38 56 35 68 Z" fill="${hc}"/>`,
+    `<path d="M35 70 C32 38 88 36 85 66 C80 54 68 52 58 54 C50 56 44 52 42 50 C40 58 37 62 35 70 Z" fill="${hc}"/><path d="M42 50 C52 44 70 44 80 52" stroke="${chShade(hc, 1.4)}" stroke-width="1.5" fill="none" opacity=".5"/>`,
+    `<ellipse cx="52" cy="50" rx="8" ry="4" fill="#fff" opacity=".18"/>`,
+    [[38, 58], [46, 48], [56, 44], [66, 44], [75, 48], [82, 58], [36, 66], [84, 66]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${hc}"/>`).join(''),
+    `<path d="M34 72 C30 38 90 38 86 72 C82 56 72 50 60 50 C48 50 38 56 34 72 Z" fill="${hc}"/>`,
+    `<path d="M54 30 C56 26 64 26 66 30 L66 56 L54 56 Z" fill="${hc}"/><path d="M36 66 C36 58 40 54 44 52 M84 66 C84 58 80 54 76 52" stroke="${hc}" stroke-width="3" opacity=".5" fill="none"/>`,
+    `<path d="M33 62 C33 36 87 36 87 62 Z" fill="${sh}"/><path d="M60 62 L100 62 C100 68 92 70 80 68 L60 66 Z" fill="${shD}"/><circle cx="60" cy="40" r="3" fill="${ac}"/><text x="60" y="58" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="12" fill="${ac}" text-anchor="middle">9</text>`][c.hr];
+  const beard = ['', `<path d="M37 78 C38 102 50 108 60 108 C70 108 82 102 83 78 C78 92 70 94 60 94 C50 94 42 92 37 78 Z" fill="${hc}"/>`,
+    `<path d="M50 87 C54 84 58 85 60 86 C62 85 66 84 70 87 C66 90 62 89 60 88 C58 89 54 90 50 87 Z" fill="${hc}"/>`,
+    `<path d="M38 80 C40 100 50 106 60 106 C70 106 80 100 82 80 C78 92 70 96 60 96 C50 96 42 92 38 80 Z" fill="${hc}" opacity=".3"/>`][c.bd];
+  const glasses = ['', `<g fill="none" stroke="#1b2433" stroke-width="2"><circle cx="50" cy="72" r="7"/><circle cx="70" cy="72" r="7"/><path d="M57 72 L63 72 M43 71 L36 69 M77 71 L84 69"/></g>`,
+    `<g><rect x="41" y="66" width="17" height="11" rx="4" fill="#111"/><rect x="62" y="66" width="17" height="11" rx="4" fill="#111"/><path d="M58 70 L62 70 M41 69 L36 68 M79 69 L84 68" stroke="#111" stroke-width="2"/><rect x="44" y="68" width="6" height="2" rx="1" fill="#fff" opacity=".4"/><rect x="65" y="68" width="6" height="2" rx="1" fill="#fff" opacity=".4"/></g>`][c.gl];
+  const eyes = c.gl === 2 ? '' : `<ellipse cx="50" cy="72" rx="3" ry="3.6" fill="#1b1410"/><ellipse cx="70" cy="72" rx="3" ry="3.6" fill="#1b1410"/><circle cx="51" cy="71" r="1" fill="#fff"/><circle cx="71" cy="71" r="1" fill="#fff"/>`;
+  const fig = `${hairBack}<path d="${body}" fill="${sh}"/><g clip-path="url(#${id}c)">${pat}</g>
+    <path d="M50 109 L60 122 L70 109" fill="none" stroke="${ac}" stroke-width="3" opacity=".9"/>
+    <rect x="52" y="92" width="16" height="20" rx="5" fill="${skD}"/>
+    <circle cx="35" cy="73" r="6" fill="${skD}"/><circle cx="85" cy="73" r="6" fill="${skD}"/>
+    <ellipse cx="60" cy="72" rx="25" ry="28" fill="${sk}"/>
+    ${eyes}<path d="M45 64 L54 63 M66 63 L75 64" stroke="${chShade(hc, .9)}" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M60 74 L57 82 L61 82" fill="none" stroke="${skD}" stroke-width="1.8" stroke-linecap="round"/>
+    ${beard}<path d="M52 89 C56 93 64 93 68 89" fill="none" stroke="#7a3a2c" stroke-width="2.2" stroke-linecap="round"/>
+    ${glasses}${hair}
+    <circle cx="96" cy="138" r="17" fill="url(#${id}b)"/><circle cx="90" cy="131" r="4" fill="#fff" opacity=".35"/>
+    <ellipse cx="84" cy="146" rx="9" ry="7" fill="${sk}"/>`;
+  const num = `<text x="${opt.flip ? 66 : 54}" y="150" font-family="Barlow Condensed,Barlow,sans-serif" font-weight="800" font-size="22" fill="${ac}" text-anchor="middle">${c.nr}</text>`;
+  return `<svg viewBox="${opt.face ? '18 30 84 84' : '0 0 120 160'}" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${id}c"><path d="${body}"/></clipPath>
+    <radialGradient id="${id}b" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${chShade(bc, 1.6)}"/><stop offset=".55" stop-color="${bc}"/><stop offset="1" stop-color="${chShade(bc, .45)}"/></radialGradient></defs>
+    ${opt.bg ? `<rect width="120" height="160" fill="${chShade(sh, .35)}"/><circle cx="60" cy="70" r="58" fill="${chShade(sh, .6)}" opacity=".6"/>` : ''}
+    <g${opt.flip ? ' transform="translate(120 0) scale(-1 1)"' : ''}>${fig}</g>${num}</svg>`;
+}
+// Editor
+let chEdit = null;
+function showCharEd() {
+  chEdit = chGet(); $('profile').classList.add('hidden'); $('charEd').classList.remove('hidden'); chEdDraw();
+}
+function chEdDraw() {
+  $('chPrev').innerHTML = charSVG(chEdit, { bg: true });
+  $('chRows').innerHTML = CH_OPT.map(([k, lbl, l]) => `<div class="chRow"><span>${lbl}</span><div class="chOpts">${l.map((v, i) =>
+    v[0] === '#' ? `<button class="sw${chEdit[k] === i ? ' on' : ''}" data-k="${k}" data-i="${i}" style="background:${v}" aria-label="${lbl} ${i + 1}"></button>`
+      : `<button class="${chEdit[k] === i ? 'on' : ''}" data-k="${k}" data-i="${i}">${v}</button>`).join('')}</div></div>`).join('')
+    + `<div class="chRow"><span>Rückennummer</span><div class="chOpts"><input id="chNr" type="number" min="0" max="99" inputmode="numeric" value="${chEdit.nr}"></div></div>`;
+  $('chRows').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { chEdit[b.dataset.k] = +b.dataset.i; chEdDraw(); });
+  $('chNr').oninput = () => { chEdit.nr = Math.max(0, Math.min(99, parseInt($('chNr').value) || 0)); $('chPrev').innerHTML = charSVG(chEdit, { bg: true }); };
+}
+const chClose = () => { $('charEd').classList.add('hidden'); showProfile(); };
+$('chRnd').onclick = () => { const nr = chEdit.nr; chEdit = chFromSeed(Math.random()); chEdit.nr = nr; chEdDraw(); };
+$('chSave').onclick = () => { store.set('char', chFix(chEdit)); toast('Charakter', 'gespeichert', '#5fd38a'); chClose(); };
+$('chCancel').onclick = chClose;
+$('pfChar').onclick = showCharEd; $('pfAv').onclick = showCharEd;
+
+// Duell-Vorschau vor jedem Duell (CPU, Liga, Coop, online): Mein Charakter vs Gegner, ~3 s, Tippen überspringt
+const cpuAvg = s => Math.round(Math.max(380, Math.min(760, 506 + (s - .5) * 510)));
+function myInfo() {
+  const g = store.get('stats', { g: [] }).g, l = g.filter(x => x.l === 4 && x.th >= 100), a = l.length ? Math.round(l.slice(-10).reduce((t, x) => t + x.s, 0) / Math.min(10, l.length)) : 0;
+  return `Level ${level(loadProg().xp)}${a ? ' · Ø ' + a : ''}`;
+}
+let vsT = [];
+function duelIntro() {
+  if (!mode?.duo || players.length !== 2 || !$('tut').classList.contains('hidden')) return;
+  const op = players[1], mine = chGet();
+  let oc = null, inf = '';
+  if (mode.net) { oc = chFix(net.oppChar); inf = net.oppElo ? `Elo ${net.oppElo}` : 'Online-Gegner'; }
+  else if (mode.coop && COOPG) inf = `${COOPG.team} · Ø ${COOPG.opp.avg}`;
+  else if (op.cpu) inf = `Stärke ≈ Ø ${cpuAvg(op.skill || .5)} (120 Wurf)`;
+  oc = oc || chFromSeed(op.name);
+  $('vsAvL').innerHTML = charSVG(mine); $('vsAvR').innerHTML = charSVG(oc, { flip: true });
+  $('vsNmL').textContent = playerName(); $('vsNmR').textContent = op.name;
+  $('vsInL').textContent = mode.coop && COOP.team ? COOP.team.name : myInfo(); $('vsInR').textContent = inf;
+  $('vsBgL').style.background = `linear-gradient(160deg, ${chShade(CH_SHIRT[mine.sh], .55)}, ${chShade(CH_SHIRT[mine.sh], .2)})`;
+  $('vsBgR').style.background = `linear-gradient(200deg, ${chShade(CH_SHIRT[oc.sh], .55)}, ${chShade(CH_SHIRT[oc.sh], .2)})`;
+  $('vsTop').textContent = mode.title + (mode.lanes > 1 ? '' : ' · 30 Wurf');
+  const el = $('vsIntro'); el.className = ''; paused = true;
+  const end = () => { vsT.forEach(clearTimeout); vsT = []; if (el.classList.contains('hidden')) return;
+    el.classList.add('out'); setTimeout(() => { el.className = 'hidden'; }, 340);
+    if ($('pause').classList.contains('hidden')) { paused = false; last = performance.now(); } };
+  vsT.forEach(clearTimeout); vsT = [setTimeout(() => el.classList.add('go'), 2600), setTimeout(end, 3300)];
+  el.onclick = end;
+  try { playS('neun', .15); } catch (e) { }
 }
 
 // ====================== Tutorial (erstes Spiel) ======================
@@ -3124,7 +3296,7 @@ async function showOnline(q) {
 }
 function searchStart(q) {
   net.q = q; net.phase = 'search'; net.pairWith = null;
-  getMyName().then(nm => net.phase === 'search' && net.room.presence({ nm }).catch(() => { }));
+  getMyName().then(nm => net.phase === 'search' && net.room.presence({ nm, ch: chGet(), elo: Math.round(eloGet().r) }).catch(() => { }));
   net.room.presence({ st: 'search', q, div: loadSeason('oliga').div, uid: net.uid, with: null }).catch(() => { });
   net.unsub.push(net.room.onPeers(lobbyCheck, () => onShow(qTitle(q), 'Verbindung verloren.', false, 'Zurück')));
   clearInterval(net.iv); net.iv = setInterval(lobbyCheck, 1000);
@@ -3157,7 +3329,7 @@ async function matchFound(me, other) {
   if (net.phase !== 'search') return;   // nur einmal: presence() löst selbst wieder lobbyCheck aus (sonst 2× join, ein Raum wird gleich wieder verlassen)
   net.phase = 'joining'; clearInterval(net.iv); netUnsub();
   const q = net.q;
-  net.oppPeer = other.peer; net.oppDiv = pres(other).div | 0;
+  net.oppPeer = other.peer; net.oppDiv = pres(other).div | 0; net.oppChar = pres(other).ch || null; net.oppElo = pres(other).elo | 0;
   net.home = me.peer < other.peer;   // beide rechnen dasselbe: Heimspieler beginnt links (120er: Bahn 3, Gast Bahn 4)
   net.room.presence({ st: 'playing', with: other.peer }).catch(() => { });
   net.oppName = (typeof pres(other).nm === 'string' && pres(other).nm.trim().slice(0, 18)) || 'Gegner';   // Spielername des Gegners
@@ -3351,7 +3523,7 @@ function netQuitMatch() {   // ich verlasse ein laufendes Online-Spiel: Gegner g
    Ein Dokument je Spieler (data/users/<id>/save, nur für ihn lesbar): Liga vs CPU, Online-Liga, eigene Bahnen,
    Spielername, Einstellungen. Eigene Bilder je Bild ein Dokument. Beim Start gewinnt je Teil der neuere Stand –
    so bleibt alles erhalten, auch wenn ein Update den Gerätespeicher leert, und ist auf allen Geräten gleich. */
-const SYNC_PREFS = ['diff', 'fmt', 'aim', 'slip2', 'quality', 'pair', 'hallId', 'tut', 'pip', 'fx', 'haptic', 'coop', 'friends', 'elo', 'evBest'];
+const SYNC_PREFS = ['char', 'diff', 'fmt', 'aim', 'slip2', 'quality', 'pair', 'hallId', 'tut', 'pip', 'fx', 'haptic', 'coop', 'friends', 'elo', 'evBest'];
 const SYNC_KEYS = new Set(['liga', 'oliga', 'halls', 'nick', 'stats', 'prog', ...SYNC_PREFS]);
 const sync = { loaded: false, dirty: false, saving: false, again: false, timer: 0, last: 0, state: 'off', name: '' };
 const rawSet = store.set.bind(store);
